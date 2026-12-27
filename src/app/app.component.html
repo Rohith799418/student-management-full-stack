@@ -1,0 +1,91 @@
+<main class="page">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">FULL-STACK DEVELOPMENT · ASSIGNMENT 3</p>
+      <h1>Student Management</h1>
+      <p class="subtitle">Angular · Spring Boot REST API · PostgreSQL</p>
+    </div>
+    <span class="badge">Live database</span>
+  </header>
+
+  <section class="panel form-panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">STUDENT DETAILS</p>
+        <h2>{{ editingId === null ? 'Register a student' : 'Update student' }}</h2>
+      </div>
+      <button class="button secondary" type="button" (click)="resetForm()">Clear</button>
+    </div>
+
+    <form #studentForm="ngForm" (ngSubmit)="submitForm()">
+      <div class="form-grid">
+        <label>Full name
+          <input name="fullName" [(ngModel)]="form.fullName" required maxlength="100"
+                 placeholder="Enter full name" #fullName="ngModel">
+          <small class="field-error" *ngIf="fullName.invalid && fullName.touched">Name is required.</small>
+        </label>
+        <label>Email
+          <input name="email" type="email" [(ngModel)]="form.email" required email maxlength="150"
+                 placeholder="name@example.com" #email="ngModel">
+          <small class="field-error" *ngIf="email.invalid && email.touched">Enter a valid email.</small>
+        </label>
+        <label>Course
+          <input name="course" [(ngModel)]="form.course" required maxlength="100"
+                 placeholder="e.g. Java Full Stack" #course="ngModel">
+          <small class="field-error" *ngIf="course.invalid && course.touched">Course is required.</small>
+        </label>
+        <label>Age
+          <input name="age" type="number" [(ngModel)]="form.age" required min="1" max="120"
+                 #age="ngModel">
+          <small class="field-error" *ngIf="age.invalid && age.touched">Age must be between 1 and 120.</small>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="button primary" type="submit" [disabled]="studentForm.invalid || saving">
+          {{ saving ? 'Saving...' : (editingId === null ? 'Add student' : 'Save changes') }}
+        </button>
+        <span class="hint">All fields are required.</span>
+      </div>
+    </form>
+  </section>
+
+  <p class="notice success" *ngIf="message">{{ message }}</p>
+  <p class="notice error" *ngIf="error">{{ error }}</p>
+
+  <section class="panel">
+    <div class="section-heading list-heading">
+      <div>
+        <p class="eyebrow">RECORDS</p>
+        <h2>Student directory <span class="count">{{ students.length }}</span></h2>
+      </div>
+      <input class="search" type="search" placeholder="Search name, email or course..."
+             [(ngModel)]="searchTerm" (ngModelChange)="applySearch()" aria-label="Search students">
+    </div>
+
+    <p class="loading" *ngIf="loading">Loading student records...</p>
+    <div class="table-wrap" *ngIf="!loading">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Student</th><th>Email</th><th>Course</th><th>Age</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let student of filteredStudents">
+            <td class="id-cell">#{{ student.id }}</td>
+            <td class="name-cell">{{ student.fullName }}</td>
+            <td>{{ student.email }}</td>
+            <td><span class="course-tag">{{ student.course }}</span></td>
+            <td>{{ student.age }}</td>
+            <td class="actions">
+              <button class="button small secondary" type="button" (click)="edit(student)">Edit</button>
+              <button class="button small danger" type="button" (click)="remove(student)">Delete</button>
+            </td>
+          </tr>
+          <tr *ngIf="filteredStudents.length === 0">
+            <td colspan="6" class="empty">No student records found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footer-note">Records are loaded from PostgreSQL through the Spring Boot REST API.</p>
+  </section>
+</main>
